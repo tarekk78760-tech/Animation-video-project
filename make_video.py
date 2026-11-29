@@ -83,21 +83,47 @@ VOICE_FX = {
     ("narrator", None): "highpass=f=70,equalizer=f=220:t=q:w=1:g=2,"
                         "acompressor=threshold=-20dB:ratio=2.5:attack=10:release=180,"
                         "aecho=0.8:0.6:35:0.07",
-    ("chacha", None):   "rubberband=pitch=0.95:formant=shifted,vibrato=f=5.5:d=0.07,"
+    ("chacha", None):   "vibrato=f=5.5:d=0.06,"
                         "equalizer=f=170:t=q:w=1:g=3,"
                         "equalizer=f=3200:t=q:w=1.5:g=-2,lowpass=f=7500,"
                         "acompressor=threshold=-20dB:ratio=2.5:attack=10:release=200",
-    ("chacha", 5):      "rubberband=pitch=0.95:formant=shifted,vibrato=f=5.5:d=0.07,"
+    ("chacha", 5):      "vibrato=f=5.5:d=0.06,"
                         "equalizer=f=170:t=q:w=1:g=3,highpass=f=120,"
                         "equalizer=f=2500:t=q:w=1:g=3,"
                         "acompressor=threshold=-22dB:ratio=3:attack=8:release=200,"
                         "aecho=0.8:0.75:70|140|230:0.28|0.18|0.10",       # stage microphone + hall
     ("grandson", None): "equalizer=f=2600:t=q:w=1:g=4,"
                         "acompressor=threshold=-24dB:ratio=4:attack=5:release=120,volume=1.15",
-    ("sajib", None):    "rubberband=pitch=1.12:formant=shifted,highpass=f=150,"
+    ("sajib", None):    "asetrate=48000*1.12,aresample=48000,atempo=0.893,highpass=f=150,"
                         "equalizer=f=3000:t=q:w=1:g=2,"
                         "acompressor=threshold=-20dB:ratio=2.5:attack=10:release=150",
 }
+
+
+# Camera direction: for each script line (index into SCRIPT) a list of shots
+# (fraction of the line when the camera arrives, centre x, centre y, zoom) in ORIGINAL image pixels.
+# The camera glides between shots so the picture follows what is being said.
+SHOTS = {
+    0:  [(0.0, 576, 1024, 1.00), (0.6, 576, 980, 1.10)],                   # foggy village road
+    1:  [(0.0, 600, 620, 1.85), (0.55, 576, 1240, 1.45)],                  # Rahim Chacha -> the two pots
+    2:  [(0.0, 610, 560, 2.15)],                                           # his face: a horn behind
+    3:  [(0.0, 560, 900, 1.25)],                                           # horn
+    4:  [(0.0, 330, 520, 2.10)],                                           # grandson shouting
+    5:  [(0.0, 860, 1740, 1.75), (0.45, 850, 640, 2.0), (0.82, 380, 900, 1.15)],  # broken pot, shock, car
+    6:  [(0.0, 330, 1460, 1.75), (0.5, 690, 1010, 2.15)],                  # boy picks shards -> ten taka note
+    7:  [(0.0, 440, 760, 2.0)],                                            # Sajib speaks
+    8:  [(0.0, 880, 690, 2.05)],                                           # Chacha's teary face
+    9:  [(0.0, 760, 760, 1.55)],                                           # Chacha asks, both in frame
+    10: [(0.0, 800, 360, 1.55), (0.55, 190, 760, 1.85)],                   # decorated school -> amazed students
+    11: [(0.0, 470, 1350, 1.45), (0.35, 510, 640, 1.95), (0.7, 880, 830, 2.0)],   # steps out, panjabi, grandson head down
+    12: [(0.0, 330, 600, 1.55)],                                           # Chacha on stage
+    13: [(0.0, 340, 520, 1.95)],                                           # closer on his words
+    14: [(0.0, 330, 600, 1.55), (0.65, 920, 1230, 1.9)],                   # announcement -> Sajib surprised
+    15: [(0.0, 576, 1150, 1.55)],                                          # the glass of juice
+    16: [(0.0, 470, 700, 1.6), (0.75, 576, 1024, 1.05)],                   # last line, then widen
+}
+CAM_MOVE = 0.9      # seconds for a camera move between shots
+AFTER_LINE = {3: [(0.0, 760, 820, 1.35)], 14: [(0.0, 760, 780, 1.45)]}  # e.g. applause: teachers clapping
 
 # (scene, speaker, text)  — "@horn" inserts the car-horn sound effect
 SCRIPT = [
@@ -222,6 +248,34 @@ def make_pad(path, seconds, sr=48000):
     write_wav(path, out * 0.6, sr)
 
 
+def mean_db(path):
+    r = subprocess.run(["ffmpeg", "-v", "info", "-i", str(path), "-af", "volumedetect", "-f", "null", "-"],
+                       capture_output=True, text=True)
+    for ln in r.stderr.splitlines():
+        if "mean_volume" in ln:
+            return float(ln.split(":")[1].split()[0])
+    return -99.0
+
+
+def process_voice(src, dst, fx, target_db=-18.0):
+    """Apply the character effect, level it to target_db, and verify the result is real audio.
+    Falls back to the clean voice if an effect ever produces silence or distortion."""
+    tmp = dst.with_name(dst.stem + "_raw.wav")
+    run(["ffmpeg", "-y", "-i", str(src), "-af", f"aresample=48000,{fx},apad=pad_dur=0.25",
+         "-ar", "48000", str(tmp)])
+    m = mean_db(tmp)
+    if not (-45 < m < -6):
+        print(f"  ! effect gave {m:.1f} dB on {src.name}; using clean voice")
+        run(["ffmpeg", "-y", "-i", str(src), "-af", "aresample=48000,apad=pad_dur=0.25", "-ar", "48000", str(tmp)])
+        m = mean_db(tmp)
+    run(["ffmpeg", "-y", "-i", str(tmp), "-af", f"volume={target_db - m:.2f}dB,alimiter=limit=0.95",
+         "-ar", "48000", str(dst)])
+    m2 = mean_db(dst)
+    if not (-24 < m2 < -12):
+        sys.exit(f"voice level check failed for {dst.name}: {m2:.1f} dB")
+    return dst
+
+
 def estimate_len(text):
     return max(1.2, len(text) * 0.075)
 
@@ -254,9 +308,7 @@ def build_audio(no_tts):
             fx = VOICE_FX.get((spk, scene)) or VOICE_FX.get((spk, None))
             if fx:
                 g = vdir / f"{idx:02d}_{spk}_fx.wav"
-                run(["ffmpeg", "-y", "-i", str(f), "-af",
-                     f"{fx},apad=pad_dur=0.25,loudnorm=I=-16:TP=-1.5:LRA=9", "-ar", "48000", str(g)])
-                f = g
+                f = process_voice(f, g, fx)
             d = duration(f)
         entries.append(dict(scene=scene, spk=spk, text=text, file=f, dur=d))
 
@@ -429,6 +481,41 @@ def open_mouth(img, M, a):
     return out
 
 
+def camera_keys(scene, entries, scene_start, dur, iw, ih):
+    keys = []
+    for idx, e in enumerate(entries):
+        if e["scene"] != scene:
+            continue
+        L = max(e["end"] - e["start"], 0.5)
+        for frac, x, y, z in SHOTS.get(idx, []):
+            keys.append((e["start"] + frac * L - (0.35 if frac == 0 else 0), x, y, z))
+        for frac, x, y, z in AFTER_LINE.get(idx, []):
+            keys.append((e["end"] + 0.15, x, y, z))
+    if not keys:
+        keys = [(scene_start, iw / 2, ih / 2, 1.0)]
+    keys.sort()
+    first = keys[0]
+    keys.insert(0, (scene_start, first[1], first[2], max(1.0, first[3] * 0.92)))
+    return keys
+
+
+def cam_at(keys, t):
+    """Hold each shot with a slow push-in, glide to the next one with ease-in-out."""
+    cur = keys[0]
+    for k in keys:
+        if k[0] <= t:
+            cur = k
+    i = keys.index(cur)
+    prev = keys[i - 1] if i > 0 else cur
+    u = np.clip((t - cur[0]) / CAM_MOVE, 0, 1) if i > 0 else 1.0
+    u = u * u * (3 - 2 * u)
+    x = prev[1] + (cur[1] - prev[1]) * u
+    y = prev[2] + (cur[2] - prev[2]) * u
+    z = prev[3] + (cur[3] - prev[3]) * u
+    z *= 1 + 0.012 * max(t - cur[0], 0)                 # gentle creep while holding
+    return x, y, z
+
+
 def render_scene(src, dur, out, scene, entries, scene_start, zoom_in=True):
     """Ken Burns camera + lip-sync, rendered frame by frame and piped to ffmpeg."""
     base = np.asarray(Image.open(src).convert("RGB"), np.float32)
@@ -445,6 +532,7 @@ def render_scene(src, dur, out, scene, entries, scene_start, zoom_in=True):
                           "-c:v", "libx264", "-preset", "medium", "-crf", "18", str(out)],
                          stdin=subprocess.PIPE)
     scale_fit = max(W / iw, H / ih)
+    keys = camera_keys(scene, entries, scene_start, dur, iw, ih)
     for i in range(frames):
         t = scene_start + i / FPS
         img = base
@@ -455,12 +543,11 @@ def render_scene(src, dur, out, scene, entries, scene_start, zoom_in=True):
                 if 0 <= k < len(env):
                     level = float(env[k])
             img = open_mouth(img, M, M["rest"] + level * (M["open"] - M["rest"]))
-        prog = i / max(frames - 1, 1)
-        prog = prog * prog * (3 - 2 * prog)               # ease in-out
-        z = 1 + 0.10 * (prog if zoom_in else 1 - prog)
+        cx_, cy_, z = cam_at(keys, t)
         s = scale_fit * z
-        # keep the camera drifting gently toward whoever is in focus (frame centre)
-        ox, oy = iw / 2, ih / 2
+        vw, vh = W / s, H / s                              # keep the view inside the picture
+        ox = min(max(cx_, vw / 2), iw - vw / 2)
+        oy = min(max(cy_, vh / 2), ih - vh / 2)
         coeffs = (1 / s, 0, ox - (W / 2) / s, 0, 1 / s, oy - (H / 2) / s)
         frame = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).transform(
             (W, H), Image.AFFINE, coeffs, resample=Image.BICUBIC)
