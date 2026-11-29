@@ -32,6 +32,7 @@ IMAGES = ROOT / "images"
 CLIPS = ROOT / "clips"
 FONTS = ROOT / "fonts"
 OUT = ROOT / "output"
+VOICE_DIR = ROOT / "voices"   # ready-made voice lines (Indic Parler-TTS, narrator in the owner's cloned voice)
 BUILD = ROOT / "build"
 
 W, H = 1080, 1920          # change to 1920, 1080 for a 16:9 version
@@ -82,19 +83,19 @@ MOUTHS = {
 VOICE_FX = {
     ("narrator", None): "highpass=f=70,equalizer=f=220:t=q:w=1:g=2,"
                         "acompressor=threshold=-20dB:ratio=2.5:attack=10:release=180,"
-                        "aecho=0.8:0.6:35:0.07",
-    ("chacha", None):   "vibrato=f=5.5:d=0.06,"
+                        "aecho=0.8:0.5:30:0.04",
+    ("chacha", None):   "vibrato=f=5:d=0.025,"
                         "equalizer=f=170:t=q:w=1:g=3,"
                         "equalizer=f=3200:t=q:w=1.5:g=-2,lowpass=f=7500,"
                         "acompressor=threshold=-20dB:ratio=2.5:attack=10:release=200",
-    ("chacha", 5):      "vibrato=f=5.5:d=0.06,"
+    ("chacha", 5):      "vibrato=f=5:d=0.025,"
                         "equalizer=f=170:t=q:w=1:g=3,highpass=f=120,"
                         "equalizer=f=2500:t=q:w=1:g=3,"
                         "acompressor=threshold=-22dB:ratio=3:attack=8:release=200,"
                         "aecho=0.8:0.75:70|140|230:0.28|0.18|0.10",       # stage microphone + hall
     ("grandson", None): "equalizer=f=2600:t=q:w=1:g=4,"
                         "acompressor=threshold=-24dB:ratio=4:attack=5:release=120,volume=1.15",
-    ("sajib", None):    "asetrate=48000*1.12,aresample=48000,atempo=0.893,highpass=f=150,"
+    ("sajib", None):    "asetrate=48000*1.07,aresample=48000,atempo=0.935,highpass=f=150,"
                         "equalizer=f=3000:t=q:w=1:g=2,"
                         "acompressor=threshold=-20dB:ratio=2.5:attack=10:release=150",
 }
@@ -293,6 +294,13 @@ def build_audio(no_tts):
             entries.append(dict(scene=scene, spk=spk, text="", file=horn, dur=duration(horn)))
             continue
         f = vdir / f"{idx:02d}_{spk}.mp3"
+        ready = VOICE_DIR / f"{idx:02d}_{spk}.wav"
+        if ready.exists() and not no_tts:
+            fx = VOICE_FX.get((spk, scene)) or VOICE_FX.get((spk, None))
+            g = vdir / f"{idx:02d}_{spk}_fx.wav"
+            f = process_voice(ready, g, fx or "anull")
+            entries.append(dict(scene=scene, spk=spk, text=text, file=f, dur=duration(f)))
+            continue
         if no_tts:
             d = estimate_len(text)
             f = None
