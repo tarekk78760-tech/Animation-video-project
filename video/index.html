@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>Bachelor Point Documentary</title>
+<style>
+@font-face{font-family:Hind;src:url(../assets/fonts/HindSiliguri-Regular.ttf);font-weight:400}
+@font-face{font-family:Hind;src:url(../assets/fonts/HindSiliguri-Medium.ttf);font-weight:500}
+@font-face{font-family:Hind;src:url(../assets/fonts/HindSiliguri-SemiBold.ttf);font-weight:600}
+@font-face{font-family:Hind;src:url(../assets/fonts/HindSiliguri-Bold.ttf);font-weight:700}
+:root{--gold:#ffc83d;--red:#ff4d6d;--cyan:#38d9f5;--green:#3ddc84;--violet:#a78bfa;--card:rgba(14,16,34,.78);--line:rgba(255,255,255,.14)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#05060d;font-family:Hind,'Noto Color Emoji',sans-serif;color:#fff}
+#stage{position:absolute;inset:0;overflow:hidden}
+.abs{position:absolute}
+.bg{position:absolute;inset:0}
+.bok{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.16),rgba(255,255,255,.04) 60%,transparent 70%)}
+.photoBg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(26px) brightness(.38) saturate(1.2)}
+.vignette{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.6) 100%);pointer-events:none}
+.frame{position:absolute;border-radius:28px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 2px rgba(255,255,255,.18);background:#000}
+.frame img{position:absolute;width:100%;height:100%;object-fit:cover;transform-origin:center}
+.frame::after{content:"";position:absolute;inset:0;border-radius:28px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.08);background:linear-gradient(180deg,transparent 60%,rgba(0,0,0,.35))}
+.card{position:absolute;background:var(--card);border:2px solid var(--line);border-radius:26px;padding:28px 36px;backdrop-filter:blur(8px);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.glow-gold{border-color:rgba(255,200,61,.7);box-shadow:0 0 40px rgba(255,200,61,.25),0 20px 60px rgba(0,0,0,.45)}
+.glow-cyan{border-color:rgba(56,217,245,.6);box-shadow:0 0 40px rgba(56,217,245,.22),0 20px 60px rgba(0,0,0,.45)}
+.glow-red{border-color:rgba(255,77,109,.7);box-shadow:0 0 40px rgba(255,77,109,.25),0 20px 60px rgba(0,0,0,.45)}
+.glow-green{border-color:rgba(61,220,132,.6);box-shadow:0 0 40px rgba(61,220,132,.22),0 20px 60px rgba(0,0,0,.45)}
+.kicker{font-size:26px;font-weight:700;letter-spacing:0;color:var(--cyan);text-transform:uppercase;margin-bottom:6px}
+.t1{font-size:46px;font-weight:700;line-height:1.35}
+.t2{font-size:38px;font-weight:600;line-height:1.4}
+.t3{font-size:30px;font-weight:500;line-height:1.45;color:#dfe3ff}
+.gold{color:var(--gold)}.red{color:var(--red)}.cyan{color:var(--cyan)}.green{color:var(--green)}.violet{color:var(--violet)}
+.chip{position:absolute;padding:12px 30px;border-radius:999px;font-size:34px;font-weight:700;border:2px solid;white-space:nowrap;background:rgba(10,12,28,.85)}
+.pill{display:inline-block;padding:6px 20px;border-radius:999px;font-size:24px;font-weight:700}
+.center{left:50%;top:50%}
+/* chrome */
+#label{position:absolute;left:44px;top:34px;display:flex;align-items:center;gap:12px;font-size:22px;font-weight:700;letter-spacing:3px;padding:8px 22px 8px 16px;border-radius:999px;background:rgba(0,0,0,.45);border:1.5px solid rgba(255,255,255,.18)}
+#label .dot{width:12px;height:12px;border-radius:50%;background:var(--red);box-shadow:0 0 12px var(--red)}
+#brand{position:absolute;right:44px;top:30px;display:flex;align-items:center;gap:12px;padding:6px 22px 6px 8px;border-radius:999px;background:rgba(0,0,0,.45);border:1.5px solid rgba(255,200,61,.45);font-size:22px;font-weight:700;letter-spacing:2px;color:var(--gold)}
+.logo{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#14101e;background:conic-gradient(from 210deg,#ffc83d,#ff4d6d,#a78bfa,#38d9f5,#ffc83d);position:relative}
+.logo span{position:relative;z-index:1}
+.logo::before{content:"";position:absolute;inset:4px;border-radius:50%;background:#0c0d1c}
+.logo span{color:#fff}
+#progress{position:absolute;left:0;top:0;height:5px;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--red),var(--gold));box-shadow:0 0 12px rgba(167,139,250,.8)}
+#sub{position:absolute;left:50%;bottom:46px;transform:translateX(-50%);width:max-content;max-width:1640px;text-align:center;font-size:42px;font-weight:600;line-height:1.4;padding:12px 34px;border-radius:18px;background:rgba(0,0,0,.62);border:1.5px solid rgba(255,255,255,.1);text-shadow:0 2px 8px rgba(0,0,0,.8)}
+#sub .ic{color:var(--gold);margin-right:14px;font-size:34px}
+#fade{position:absolute;inset:0;background:#000;pointer-events:none}
+.curtain{position:absolute;top:0;height:100%;width:52%;background:repeating-linear-gradient(90deg,#1c1446 0 40px,#2a1f66 40px 70px,#150f38 70px 110px);box-shadow:0 0 80px rgba(0,0,0,.9)}
+.btn{display:inline-flex;align-items:center;gap:14px;padding:16px 40px;border-radius:16px;font-size:36px;font-weight:700}
+.cursor{position:absolute;width:56px;height:56px}
+.bar{height:22px;border-radius:12px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:12px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bgs"></div>
+  <div id="bokeh"></div>
+  <div id="scenes"></div>
+  <div class="vignette"></div>
+  <div id="label"><span class="dot"></span><span id="labelTxt"></span></div>
+  <div id="brand"><div class="logo" style="width:44px;height:44px;font-size:18px"><span>TR</span></div>TR UNIVERSE 0.1</div>
+  <div id="sub"></div>
+  <div id="progress"></div>
+  <div id="fade"></div>
+</div>
+<script src="timeline.js"></script>
+<script>
+// ------------------------------------------------------------------ helpers
+const W=1920,H=1080, IMG='../assets/img/';
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const ease=x=>1-Math.pow(1-clamp(x),3);
+const easeIO=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const back=x=>{x=clamp(x);const c=1.70158,c3=c+1;return 1+c3*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const L=i=>TL.lines[i-1];            // [start,end] of subtitle line i (1-based)
+const S=i=>L(i)[0], E=i=>L(i)[1];
+const lerp=(a,b,p)=>a+(b-a)*p;
+const at=(i,f)=>lerp(S(i),E(i),f);   // fraction f through line i
+const DUR=TL.duration;
+function h(html){const d=document.createElement('div');d.innerHTML=html.trim();return d.firstChild}
+
+const anims=[];   // {el,tin,tout,type,dur,base}
+const hooks=[];   // per-frame custom functions (t)=>{}
+const scenes=[];
+const sfx=[];     // [time,name,gain]
+function cue(t,name,g=1){sfx.push([+t.toFixed(3),name,g])}
+
+function A(el,tin,type='pop',o={}){
+  anims.push({el,tin,tout:o.tout??null,type,dur:o.dur??.55,scene:o.scene,delayOut:o.outDur??.35});
+  if(o.sfx!==false && o.sfx!==undefined) cue(tin,o.sfx,o.g??1);
+  return el;
+}
+// scene builder
+function scene(cfg){
+  const root=document.createElement('div');root.className='abs';root.style.inset='0';
+  document.getElementById('scenes').appendChild(root);
+  const s={...cfg,root};scenes.push(s);
+  // background layers
+  const bg=document.createElement('div');bg.className='bg';
+  bg.style.background=`radial-gradient(ellipse at 30% 20%, ${cfg.c1}, transparent 60%), radial-gradient(ellipse at 80% 90%, ${cfg.c2}, transparent 60%), #070814`;
+  document.getElementById('bgs').appendChild(bg);s.bg=bg;
+  if(cfg.photoBg){const p=document.createElement('div');p.className='photoBg';p.style.backgroundImage=`url(${IMG+cfg.photoBg})`;bg.appendChild(p);s.pbg=p}
+  s.add=(html,x,y,type='pop',tin=cfg.from+.25,o={})=>{const el=h(html);el.style.position='absolute';el.style.left=x+'px';el.style.top=y+'px';root.appendChild(el);A(el,tin,type,{...o,scene:s});return el};
+  s.frame=(img,x,y,w,hh,tin,o={})=>{
+    const el=h(`<div class="frame" style="width:${w}px;height:${hh}px"><img src="${IMG+img}"></div>`);
+    el.style.left=x+'px';el.style.top=y+'px';root.appendChild(el);
+    A(el,tin??cfg.from+.15,o.type??'zoom',{...o,scene:s,dur:.8});
+    const im=el.querySelector('img'), kb=o.kb??'in', pos=o.pos??'center';
+    im.style.objectPosition=pos;
+    hooks.push(t=>{const p=clamp((t-cfg.from)/(cfg.to-cfg.from));
+      let sc,tx=0;
+      if(kb==='in'){sc=1.04+.10*p}else if(kb==='out'){sc=1.14-.10*p}else if(kb==='left'){sc=1.12;tx=lerp(3,-3,p)}else{sc=1.12;tx=lerp(-3,3,p)}
+      im.style.transform=`scale(${sc}) translateX(${tx}%)`});
+    return el};
+  return s;
+}
+
+// ------------------------------------------------------------------ bokeh
+const bok=[];(function(){let seed=11;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for(let i=0;i<22;i++){const d=document.createElement('div');d.className='bok';const s=60+r()*260;
+    Object.assign(d.style,{width:s+'px',height:s+'px'});document.getElementById('bokeh').appendChild(d);
+    bok.push({d,x:r()*W,y:r()*H,s,sp:.2+r()*.6,ph:r()*6.28,a:.25+r()*.5})}})();
+
+// ------------------------------------------------------------------ SCENES
+// line index -> scene boundaries.  Each scene starts a bit before its first line.
+const pre=.12;
+function span(a,b){return{from:Math.max(0,S(a)-pre),to:(b>=TL.lines.length?DUR:S(b+1)-pre)}}
+
+// 0) INTRO TITLE (voice: title line)
+{const s=scene({from:0,to:S(1)-pre,label:'TR UNIVERSE 0.1 PRESENTS',c1:'#1a1a4a',c2:'#0f2a4a',photoBg:'07_image.jpg'});
+ s.frame('07_image.jpg',0,0,1920,1080,0,{kb:'in',type:'fade',pos:'center 30%'});
+ s.root.lastChild.style.borderRadius='0';
+ s.add(`<div style="position:absolute;inset:0;width:1920px;height:1080px;background:linear-gradient(180deg,rgba(5,6,20,.35),rgba(5,6,20,.15) 30%,rgba(5,6,20,.85) 58%,rgba(5,6,20,.95))"></div>`,0,0,'fade',0,{dur:.01});
+ cue(.15,'riser',.5);cue(1.55,'impact',.7);
+ s.add(`<div style="width:1920px;text-align:center"><div style="display:inline-flex;align-items:center;gap:14px;font-size:30px;font-weight:600;color:#dfe3ff"><div class="logo" style="width:54px;height:54px;font-size:22px"><span>TR</span></div>TR Universe 0.1 নিবেদিত</div></div>`,0,500,'slideD',.3);
+ s.add(`<div style="width:1920px;text-align:center;font-size:150px;font-weight:700;line-height:1.15;background:linear-gradient(90deg,#ffd75e,#ffb03d,#ffd75e);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 6px 30px rgba(0,0,0,.6))">ব্যাচেলর পয়েন্ট</div>`,0,570,'pop',1.5);
+ s.add(`<div style="width:1920px;text-align:center"><div class="t1" style="font-size:54px">একটি নাটক, নাকি <span class="cyan">একটি প্রজন্মের আবেগ?</span></div></div>`,0,780,'slideU',2.9,{sfx:'whoosh',g:.5});}
+
+// 1) HOOK  (lines 1-3)
+{const s=scene({...span(1,3),label:'THE BIG QUESTION',c1:'#3b1747',c2:'#1a1450',photoBg:'02_image.jpg'});
+ s.frame('02_image.jpg',90,170,1000,640,s.from+.1,{kb:'in',pos:'60% 40%',tout:S(3)+.45});
+ s.frame('14_rain.jpg',90,170,1000,640,S(3)-.05,{kb:'in',type:'fade'});
+ cue(s.from,'heartbeat',.9);
+ s.add(`<div class="card glow-red" style="width:700px"><div class="kicker">শেষ পর্বের পর</div>
+   <div class="t1">হাজার হাজার মানুষ কেন <span class="red">আবেগপ্রবণ</span>?</div></div>`,1150,190,'slideL',S(1)+.25,{sfx:'whoosh',g:.6});
+ s.add(`<div class="card" style="width:700px"><div class="t2">যারা কখনো আমাদের <span class="cyan">বন্ধু ছিল না</span>…</div></div>`,1150,450,'slideL',S(2),{sfx:'whoosh',g:.5});
+ s.add(`<div class="card glow-gold" style="width:700px"><div class="t2">তাদের বিদায়ে কেন মনে হচ্ছে <span class="gold">কাছের কাউকে হারালাম</span>? 💔</div></div>`,1150,640,'slideL',S(3)+.1,{sfx:'whoosh',g:.5});
+ cue(S(3)+.2,'heartbeat',.8);}
+
+// 2) TITLE (lines 4-5)
+{const s=scene({...span(4,5),label:'BACHELOR POINT',c1:'#1a2a6a',c2:'#2a1450'});
+ cue(S(4)-1.4,'riser',.55);cue(S(4),'impact',.8);
+ s.frame('11_poster.jpg',150,120,640,762,S(4),{kb:'in',type:'zoom'});
+ s.add(`<div style="width:900px"><div class="kicker" style="color:var(--gold)">একটি নাটক, নাকি…</div>
+   <div style="font-size:118px;font-weight:700;line-height:1.1;background:linear-gradient(90deg,#ffd75e,#ff8a3d,#ff4d6d);-webkit-background-clip:text;color:transparent">ব্যাচেলর পয়েন্ট</div></div>`,900,190,'slideL',S(4)+.15);
+ s.add(`<div class="card" style="width:860px"><div class="t2">গল্পটা শুধু <span style="text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:5px">একটি নাটকের</span> নয়…</div></div>`,900,440,'slideL',at(4,.35),{sfx:'pop',g:.5});
+ s.add(`<div class="card glow-gold" style="width:860px;text-align:center"><div class="kicker" style="color:var(--gold)">✨ আসল পরিচয়</div><div class="t1 gold" style="font-size:56px">একটা প্রজন্মের আবেগের গল্প!</div></div>`,900,620,'pop',S(5),{sfx:'shimmer',g:.7});}
+
+// 3) 2017 BEGINNING (lines 6-7)
+{const s=scene({...span(6,7),label:'THE BEGINNING · 2017',c1:'#0f3b5a',c2:'#12204a',photoBg:'13_image.jpg'});
+ s.frame('13_image.jpg',960,170,860,600,s.from+.15,{kb:'right'});
+ const yr=s.add(`<div style="font-size:210px;font-weight:700;line-height:1;color:var(--cyan);text-shadow:0 0 40px rgba(56,217,245,.5)">২০১৭</div>`,120,200,'pop',S(6)+.1,{sfx:'impact',g:.4});
+ const bn='০১২৩৪৫৬৭৮৯';hooks.push(t=>{const p=clamp((t-S(6)-.1)/1.1);const v=Math.round(2005+12*easeIO(p));yr.firstChild.textContent=String(v).replace(/\d/g,d=>bn[d])});
+ for(let k=0;k<8;k++)cue(S(6)+.1+k*.13,'tick',.35);
+ s.add(`<div class="card glow-cyan" style="width:760px;display:flex;gap:22px;align-items:center"><div style="font-size:64px">🎬</div><div><div class="kicker">পরিচালক</div><div class="t1">কাজল আরেফিন অমি</div></div></div>`,120,470,'slideR',at(6,.3),{sfx:'whoosh',g:.5});
+ s.add(`<div class="chip" style="border-color:var(--gold);color:var(--gold)">🚀 শুরু হলো ব্যাচেলর পয়েন্টের যাত্রা</div>`,120,690,'pop',S(7),{sfx:'pop',g:.6});}
+
+// 4) SIMPLE STORY (lines 8-10)
+{const s=scene({...span(8,10),label:'A SIMPLE STORY',c1:'#4a2a0c',c2:'#1a1a4a',photoBg:'03_image.jpg'});
+ s.frame('03_image.jpg',100,150,1060,640,s.from+.15,{kb:'in'});
+ s.add(`<div class="card" style="width:640px"><div class="kicker">গল্পটা ছিল</div><div class="t1 gold">খুব সাধারণ</div></div>`,1210,160,'slideL',S(8),{sfx:'whoosh',g:.5});
+ s.add(`<div class="card glow-cyan" style="width:640px"><div class="t2">📍 ঢাকার একটি <span class="cyan">মেস</span></div><div class="t3">কয়েকজন ব্যাচেলর তরুণের জীবন</div></div>`,1210,370,'slideL',S(9),{sfx:'whoosh',g:.5});
+ const tags=[['😂 হাসি','#ffc83d'],['😢 কান্না','#38d9f5'],['😤 ঝগড়া','#ff4d6d'],['🤝 বন্ধুত্ব','#3ddc84']];
+ tags.forEach(([tx,c],k)=>s.add(`<div class="chip" style="border-color:${c};color:${c}">${tx}</div>`,1210+(k%2)*320,620+Math.floor(k/2)*100,'pop',at(10,.12+k*.2),{sfx:'pop',g:.6}));}
+
+// 5) WHO KNEW (lines 11-12)
+{const s=scene({...span(11,12),label:'WHO KNEW?',c1:'#2a1a6a',c2:'#0f3a4a',photoBg:'10_image.jpg'});
+ s.frame('10_image.jpg',1060,140,760,600,s.from+.15,{kb:'out',pos:'center 30%'});
+ s.add(`<div class="card" style="width:860px"><div class="kicker">কিন্তু কে জানত…</div><div class="t2">এই সাধারণ গল্পই একদিন জয় করবে</div></div>`,110,170,'slideR',S(11),{sfx:'whoosh',g:.5});
+ const big=s.add(`<div style="text-align:left"><div style="font-size:150px;font-weight:700;line-height:1.05;color:var(--red);text-shadow:0 0 50px rgba(255,77,109,.55)">লাখো ❤️</div><div class="t1">দর্শকের ভালোবাসা</div></div>`,140,430,'pop',S(12),{sfx:'shimmer',g:.7});
+ // floating hearts
+ for(let k=0;k<9;k++){const e=s.add(`<div style="font-size:${30+(k%3)*14}px">❤️</div>`,160+k*95,760,'fade',S(12)+k*.08,{});
+   hooks.push(t=>{const p=t-S(12)-k*.08;if(p>0)e.style.translate=`${Math.sin(p*3+k)*14}px ${-p*90}px`})}}
+
+// 6) CHARACTERS (line 13)
+{const s=scene({...span(13,13),label:'THE CHARACTERS',c1:'#173a5a',c2:'#3a1a52',photoBg:'07_image.jpg'});
+ s.frame('07_image.jpg',360,130,1200,560,s.from+.1,{kb:'in',pos:'center 30%'});
+ const names=[['কাবিলা','#ffc83d'],['হাবু ভাই','#ff8a3d'],['পাশা','#3ddc84'],['শুভ','#38d9f5'],['নেহাল','#a78bfa'],['শিমুল','#ff4d6d']];
+ const xs=[150,410,700,920,1140,1400];
+ names.forEach(([n,c],k)=>s.add(`<div class="chip" style="border-color:${c};color:${c};box-shadow:0 0 30px ${c}55">${n}</div>`,xs[k],740,'pop',at(13,.04+k*.15),{sfx:'pop',g:.65}));}
+
+// 7) PART OF OUR LIFE (line 14)
+{const s=scene({...span(14,14),label:'WHY WE LOVED THEM',c1:'#0f4a3e',c2:'#14244a',photoBg:'01_image.jpg'});
+ s.frame('01_image.jpg',100,170,1040,620,s.from+.1,{kb:'left'});
+ s.add(`<div class="card glow-green" style="width:640px"><div style="font-size:70px">🧩</div><div class="t2">প্রতিটি চরিত্র যেন আমাদের <span class="green">পরিচিত জীবনেরই</span> কোনো না কোনো অংশ</div></div>`,1200,260,'slideL',S(14)+.1,{sfx:'whoosh',g:.5});}
+
+// 8) EVERYONE HAD A ROLE (15-16)
+{const s=scene({...span(15,16),label:'FAMILIAR FACES',c1:'#3a2a5a',c2:'#0f3a4a',photoBg:'04_image.jpg'});
+ s.frame('04_image.jpg',100,170,1000,640,s.from+.1,{kb:'in',pos:'center 30%'});
+ s.add(`<div class="card glow-gold" style="width:700px"><div class="t2">😂 কেউ <span class="gold">হাসিয়েছে</span></div></div>`,1160,190,'slideL',S(15),{sfx:'pop',g:.6});
+ s.add(`<div class="card glow-red" style="width:700px"><div class="t2">😤 কেউ <span class="red">বিরক্ত</span> করেছে</div></div>`,1160,350,'slideL',at(15,.5),{sfx:'pop',g:.6});
+ s.add(`<div class="card glow-cyan" style="width:700px"><div class="t2">🤝 কারও আচরণে খুঁজে পেয়েছি <span class="cyan">নিজেদের বন্ধুদের</span></div></div>`,1160,510,'slideL',S(16)+.1,{sfx:'pop',g:.6});}
+
+// 9) WHAT VIEWERS GOT (17-18)
+{const s=scene({...span(17,18),label:'WHAT IT GAVE US',c1:'#5a3a0f',c2:'#0f2a4a',photoBg:'05_image.jpg'});
+ s.frame('05_image.jpg',100,170,1000,640,s.from+.1,{kb:'right',pos:'center 20%'});
+ s.add(`<div class="kicker" style="font-size:28px">দর্শকরা যা পেয়েছেন</div>`,1170,180,'fade',S(17));
+ const it=[['📖','নিজেদের জীবনের গল্প','var(--gold)',S(17)+.3],['💛','বন্ধুত্বের স্মৃতি','var(--cyan)',S(18)],['😊','একাকিত্বের মাঝেও হাসার উপলক্ষ','var(--green)',at(18,.4)]];
+ it.forEach(([ic,tx,c,tt],k)=>s.add(`<div class="card" style="width:680px;display:flex;gap:20px;align-items:center;border-color:${c}"><div style="font-size:52px">${ic}</div><div class="t2">${tx}</div></div>`,1170,240+k*170,'slideL',tt,{sfx:'pop',g:.6}));}
+
+// 10) QUESTION FOR YOU (19-23)
+{const s=scene({...span(19,23),label:'QUESTION FOR YOU',c1:'#3a1a6a',c2:'#0f2a5a'});
+ cue(S(19),'ding',.6);
+ const q=s.add(`<div class="card glow-gold" style="width:900px;text-align:center"><div style="font-size:110px;line-height:1;color:var(--gold)">?</div><div class="t1">এবার আপনার কাছে <span class="gold">একটা প্রশ্ন!</span></div></div>`,510,300,'pop',S(19),{tout:S(20)});
+ s.add(`<div class="card glow-cyan" style="width:1200px;text-align:center"><div class="kicker">📊 দর্শক জরিপ</div><div class="t1">কোন চরিত্রটিকে আপনি <span class="cyan">সবচেয়ে বেশি মিস</span> করবেন?</div></div>`,360,130,'slideD',S(20),{sfx:'whoosh',g:.5});
+ const opts=[['কাবিলা','#ffc83d',.82],['হাবু ভাই','#ff8a3d',.74],['পাশা','#3ddc84',.66],['শুভ','#38d9f5',.6],['শিমুল','#ff4d6d',.55]];
+ opts.forEach(([n,c,v],k)=>{const tt=at(21,.05+k*.18);
+   const el=s.add(`<div style="width:820px;display:flex;align-items:center;gap:24px"><div style="width:190px;font-size:36px;font-weight:700;color:${c}">${n}</div><div class="bar" style="flex:1"><i style="width:0;background:${c}"></i></div></div>`,240,390+k*78,'slideR',tt,{sfx:'pop',g:.5});
+   const bar=el.querySelector('i');hooks.push(t=>{bar.style.width=(easeIO((t-tt-.2)/1.2)*v*100)+'%'})});
+ const box=s.add(`<div class="card" style="width:760px"><div class="kicker">💬 কমেন্ট করুন</div><div class="t2" style="min-height:60px"><span class="typed"></span><span class="caret" style="color:var(--cyan)">|</span></div>
+   <div style="margin-top:14px;display:flex;gap:14px"><span class="pill" style="background:var(--red)">❤ LIKE</span><span class="pill cbtn" style="background:var(--cyan);color:#06101a">💬 COMMENT</span></div></div>`,1110,400,'slideL',S(22),{sfx:'whoosh',g:.5});
+ const msg='আমার প্রিয় চরিত্র হলো… ';const typed=box.querySelector('.typed'),caret=box.querySelector('.caret'),cb=box.querySelector('.cbtn');
+ const t0=S(22)+.5,cps=12;for(let k=0;k<msg.length;k+=2)cue(t0+k/cps,'type',.35);
+ hooks.push(t=>{typed.textContent=msg.slice(0,Math.max(0,Math.floor((t-t0)*cps)));caret.style.opacity=(Math.floor(t*2.5)%2)?1:0;
+   const p=t-S(23);cb.style.transform=`scale(${p>0&&p<.6?1+.15*Math.sin(p/.6*Math.PI):1})`});
+ cue(S(23)+.05,'click',.7);
+ s.add(`<div class="chip" style="border-color:var(--gold);color:var(--gold)">🙌 আপনার উত্তর জানতে চাই!</div>`,1190,700,'pop',S(23),{sfx:'shimmer',g:.5});}
+
+// 11) TIME PASSED (24-25)
+{const s=scene({...span(24,25),label:'THE JOURNEY',c1:'#0f3a5a',c2:'#3a0f4a',photoBg:'08_image.jpg'});
+ s.frame('08_image.jpg',460,110,1000,480,s.from+.1,{kb:'in'});
+ const steps=[['⏳','সময় গড়িয়েছে',at(24,.0)],['🔄','বদলেছে গল্প',at(24,.33)],['🎭','এসেছে নতুন চরিত্র',at(24,.62)],['⭐','অসংখ্য স্মরণীয় মুহূর্ত',S(25)]];
+ const line=s.add(`<div style="width:1500px;height:6px;border-radius:3px;background:rgba(255,255,255,.12)"><i style="display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,var(--cyan),var(--gold))"></i></div>`,210,700,'fade',s.from+.2);
+ const li=line.querySelector('i');hooks.push(t=>{li.style.width=(clamp((t-S(24))/(S(25)+.4-S(24)))*100)+'%'});
+ steps.forEach(([ic,tx,tt],k)=>{s.add(`<div style="width:44px;height:44px;border-radius:50%;background:#0c0d1c;border:5px solid var(--gold);box-shadow:0 0 20px var(--gold)"></div>`,210+k*486,681,'pop',tt,{sfx:'tick',g:.6});
+   s.add(`<div class="card" style="width:400px;text-align:center;padding:18px 20px"><div style="font-size:48px">${ic}</div><div class="t3" style="color:#fff;font-weight:600">${tx}</div></div>`,32+k*486,760,'slideU',tt+.05,{sfx:'pop',g:.4})});}
+
+// 12) FINAL EPISODE (26)
+{const s=scene({...span(26,26),label:'THE FINAL EPISODE',c1:'#1a1a5a',c2:'#0f2a3a',photoBg:'15b_farewell.jpg'});
+ s.frame('15b_farewell.jpg',100,160,960,600,s.from+.1,{kb:'out',pos:'center 40%'});
+ s.add(`<div class="kicker" style="font-size:28px;color:var(--red)">অবশেষে…</div>`,1160,170,'fade',S(26));
+ s.add(`<div class="card glow-red" style="width:620px;text-align:center;padding:0;overflow:hidden"><div style="background:var(--red);font-size:34px;font-weight:700;padding:10px">নভেম্বর ২০২৬</div><div style="font-size:170px;font-weight:700;line-height:1.15">২৬</div><div class="t3" style="padding-bottom:20px">শেষ পর্ব সম্প্রচার</div></div>`,1180,230,'flip',at(26,.3),{sfx:'impact',g:.55});
+ const r=s.add(`<div style="width:700px"><div style="display:flex;justify-content:space-between;font-size:34px;font-weight:700"><span class="cyan">২০১৭</span><span class="red">২০২৬</span></div><div class="bar" style="height:16px;margin-top:8px"><i style="width:0;background:linear-gradient(90deg,var(--cyan),var(--red))"></i></div><div class="t3" style="margin-top:8px;text-align:center">দীর্ঘ যাত্রার সমাপ্তি</div></div>`,1140,700,'fade',at(26,.55));
+ const ri=r.querySelector('i');hooks.push(t=>{ri.style.width=easeIO((t-at(26,.55))/1.8)*100+'%'});}
+
+// 13) CURTAIN (27)
+{const s=scene({...span(27,27),label:'CURTAIN FALLS',c1:'#1a1a4a',c2:'#0a1a2a',photoBg:'15c_farewell.jpg'});
+ s.frame('15c_farewell.jpg',260,130,1400,700,s.from+.1,{kb:'in'});
+ const cl=s.add(`<div class="curtain" style="left:0"></div>`,0,0,'fade',s.from,{dur:.01}),cr=s.add(`<div class="curtain" style="left:auto;right:0"></div>`,0,0,'fade',s.from,{dur:.01});
+ cl.style.left='0';cr.style.left='auto';cr.style.right='0';
+ const tc=S(27)+.4;cue(tc,'whoosh',.8);
+ hooks.push(t=>{const p=easeIO((t-tc)/1.6);cl.style.transform=`translateX(${lerp(-100,0,p)}%)`;cr.style.transform=`translateX(${lerp(100,0,p)}%)`});
+ s.add(`<div style="width:1920px;text-align:center"><div class="t1" style="font-size:72px;text-shadow:0 4px 30px #000">একটি নাটকের <span class="gold">পর্দা নেমেছে</span>…</div></div>`,0,440,'pop',tc+1.3,{});}
+
+// 14) DOES LOVE END? (28)
+{const s=scene({...span(28,28),label:'THE QUESTION',c1:'#2a1a5a',c2:'#0f2a5a',photoBg:'15a_farewell.jpg'});
+ s.add(`<div class="kicker" style="width:1920px;text-align:center;font-size:30px;color:var(--gold)">কিন্তু…</div>`,0,170,'fade',S(28));
+ s.add(`<div style="width:1920px;text-align:center;font-size:190px;line-height:1">❤️</div>`,0,250,'pop',S(28)+.2,{sfx:'heartbeat',g:.8});
+ const hb=s.root.lastChild;hooks.push(t=>{const p=(t-S(28))%1.1;hb.firstChild&&(hb.style.scale=1+.08*Math.exp(-p*6))});
+ s.add(`<div class="card glow-red" style="width:1300px;text-align:center"><div class="t1">দর্শকদের মনে তৈরি হওয়া <span class="red">ভালোবাসা</span> আর <span class="cyan">স্মৃতির</span></div><div class="t1 gold" style="font-size:62px">কি সত্যিই সমাপ্তি আছে?</div></div>`,310,520,'slideU',at(28,.25),{sfx:'shimmer',g:.6});}
+
+// 15) FUTURE (29-30)
+{const s=scene({...span(29,30),label:'WHAT COMES NEXT',c1:'#0f3a4a',c2:'#2a1a4a',photoBg:'09_image.jpg'});
+ s.add(`<div class="card" style="width:760px;text-align:center"><div style="font-size:80px">📺</div><div class="t2">হয়তো ভবিষ্যতে দেখব <span class="cyan">আরও অনেক নাটক</span></div></div>`,150,300,'slideR',S(29),{sfx:'whoosh',g:.5});
+ s.add(`<div class="card" style="width:760px;text-align:center"><div style="font-size:80px">🎭</div><div class="t2">পরিচিত হব <span class="violet">আরও নতুন চরিত্রের</span> সঙ্গে</div></div>`,1010,300,'slideL',S(30),{sfx:'whoosh',g:.5});}
+
+// 16) SOME STORIES NEVER GET OLD (31-32)
+{const s=scene({...span(31,32),label:'FOREVER IN MEMORY',c1:'#5a3a0f',c2:'#0f3a3a',photoBg:'10_image.jpg'});
+ s.frame('10_image.jpg',160,120,1600,560,s.from+.1,{kb:'out',pos:'center 35%'});
+ s.add(`<div class="card glow-gold" style="width:1400px;text-align:center"><div class="t1">“কিছু গল্প <span class="gold">কখনো পুরোনো হয় না</span>,</div></div>`,260,720,'slideU',S(31),{sfx:'shimmer',g:.5,tout:S(32)});
+ s.add(`<div class="card glow-gold" style="width:1400px;text-align:center"><div class="t1">কিছু চরিত্র <span class="gold">চিরকাল বেঁচে থাকে</span> আমাদের স্মৃতিতে।”</div></div>`,260,720,'slideU',S(32),{});}
+
+// 17) SUBSCRIBE (33-36)
+{const s=scene({...span(33,36),label:'TR UNIVERSE 0.1',c1:'#3a0f5a',c2:'#0f3a5a'});
+ cue(s.from+.05,'whoosh',.6);
+ s.add(`<div class="card glow-gold" style="width:1200px;display:flex;gap:40px;align-items:center;padding:36px 44px">
+   <div class="logo" style="width:170px;height:170px;font-size:66px;flex:none"><span>TR</span></div>
+   <div><div style="font-size:72px;font-weight:700;line-height:1.1">TR Universe <span class="gold">0.1</span></div>
+   <div class="t3" style="margin-top:6px">তথ্যনির্ভর ডকুমেন্টারি · অজানা গল্প · বাস্তব জীবনের বিশ্লেষণ</div></div></div>`,360,150,'pop',S(33),{sfx:'pop',g:.6});
+ const tg=[['📚 তথ্যনির্ভর ডকুমেন্টারি','#ffc83d',S(33)+.2],['🔍 অজানা গল্প','#38d9f5',S(34)],['🧠 বাস্তব জীবনের বিশ্লেষণ','#3ddc84',at(34,.45)]];
+ tg.forEach(([tx,c,tt],k)=>s.add(`<div class="chip" style="font-size:30px;border-color:${c};color:${c}">${tx}</div>`,[380,880,1240][k],460,'pop',tt,{sfx:'pop',g:.5}));
+ const sb=s.add(`<div class="btn" style="background:#ff1f3d;box-shadow:0 0 40px rgba(255,31,61,.5)"><span>▶</span><span class="lbl">SUBSCRIBE</span></div>`,560,600,'pop',S(35),{});
+ const bell=s.add(`<div style="font-size:70px">🔔</div>`,960,596,'pop',at(35,.6),{});
+ const fb=s.add(`<div class="btn" style="background:#1877f2;box-shadow:0 0 40px rgba(24,119,242,.5)"><span style="font-family:Arial;font-weight:900">f</span><span class="lbl">FOLLOW</span></div>`,1100,600,'pop',S(36),{});
+ const cur=s.add(`<svg class="cursor" viewBox="0 0 24 24"><path d="M3 2l7 19 2.5-7.5L20 11z" fill="#fff" stroke="#000" stroke-width="1.4"/></svg>`,0,0,'fade',at(34,.6),{});
+ const c1=at(35,.35),c2=at(36,.45);cue(c1,'click',.8);cue(c1+.1,'ding',.5);cue(at(35,.6),'tick',.4);cue(c2,'click',.8);cue(c2+.1,'shimmer',.5);
+ const lbl=sb.querySelector('.lbl'),fl=fb.querySelector('.lbl');
+ hooks.push(t=>{let x,y;
+   if(t<c1){const p=easeIO((t-at(34,.6))/(c1-at(34,.6)));x=lerp(1500,760,p);y=lerp(950,650,p)}
+   else if(t<c2){const p=easeIO((t-c1-.3)/(c2-c1-.3));x=lerp(760,1270,p);y=lerp(650,650,p)}
+   else{x=1270;y=650}
+   cur.style.left=x+'px';cur.style.top=y+'px';
+   const pc=(tt)=>{const p=t-tt;return p>0&&p<.25?1-.1*Math.sin(p/.25*Math.PI):1};
+   sb.style.scale=pc(c1);fb.style.scale=pc(c2);
+   if(t>=c1){lbl.textContent='SUBSCRIBED ✓';sb.style.background='#3a3d4a';sb.style.boxShadow='none'}else{lbl.textContent='SUBSCRIBE';sb.style.background='#ff1f3d'}
+   fl.textContent=t>=c2?'FOLLOWING ✓':'FOLLOW';
+   bell.style.rotate=(t>at(35,.6)?Math.sin((t-at(35,.6))*25)*20*Math.exp(-(t-at(35,.6))*2.5):0)+'deg'});
+ s.add(`<div class="t3" style="width:1920px;text-align:center">YouTube চ্যানেল সাবস্ক্রাইব করুন · ফেসবুক পেজ ফলো করুন</div>`,0,760,'fade',S(36)+.3);}
+
+// 18) TAGLINE (37-38)
+{const s=scene({...span(37,38),label:'OUR PROMISE',c1:'#0f2a5a',c2:'#2a1a5a',photoBg:'06_image.jpg'});
+ s.add(`<div style="width:1920px;text-align:center"><div class="t1" style="font-size:66px">কারণ, আমরা <span class="cyan">শুধু গল্প বলি না</span>,</div></div>`,0,330,'slideU',S(37),{sfx:'whoosh',g:.45});
+ s.add(`<div style="width:1920px;text-align:center"><div class="t1" style="font-size:66px">গল্পের পেছনের <span class="gold">বাস্তবতাও</span> তুলে ধরি।</div></div>`,0,470,'slideU',S(38),{sfx:'shimmer',g:.5});}
+
+// 19) END CARD (39)
+{const s=scene({...span(39,39),label:'SEE YOU NEXT TIME',c1:'#3a1a5a',c2:'#5a3a0f'});
+ cue(S(39)-.1,'impact',.5);
+ s.add(`<div style="width:1920px;display:flex;flex-direction:column;align-items:center"><div class="logo" style="width:230px;height:230px;font-size:90px"><span>TR</span></div>
+  <div style="font-size:92px;font-weight:700;margin-top:24px">TR Universe <span class="gold">0.1</span></div>
+  <div class="t1" style="margin-top:10px;color:#dfe3ff">দেখা হবে <span class="gold">পরবর্তী গল্পে!</span> 👋</div></div>`,0,190,'pop',S(39)-.05,{});}
+
+// ------------------------------------------------------------------ subtitles
+const HL={'আবেগপ্রবণ':'red','বন্ধু ছিল না':'cyan','কাছের কাউকে হারানোর':'gold','ব্যাচেলর পয়েন্টের':'gold','প্রজন্মের আবেগের গল্প':'gold','একটি প্রজন্মের আবেগ':'cyan',
+'২০১৭':'cyan','কাজল আরেফিন অমির':'cyan','খুব সাধারণ':'gold','মেসে':'cyan','হাসি':'gold','কান্না':'cyan','ঝগড়া':'red','বন্ধুত্ব':'green',
+'লাখো':'red','ভালোবাসা':'red','কাবিলা':'gold','হাবু ভাই':'gold','পাশা':'gold','শুভ':'gold','নেহাল':'gold','শিমুল':'gold','পরিচিত জীবনেরই':'green',
+'হাসিয়েছে':'gold','বিরক্ত':'red','নিজেদের বন্ধুদের':'cyan','জীবনের গল্প':'gold','বন্ধুত্বের স্মৃতি':'cyan','হাসার উপলক্ষ':'green','একটা প্রশ্ন':'gold',
+'সবচেয়ে বেশি মিস':'cyan','কমেন্টে':'cyan','উত্তর জানতে চাই':'gold','নতুন চরিত্র':'violet','স্মরণীয় মুহূর্ত':'gold','২৬ নভেম্বর':'red','দীর্ঘ যাত্রা':'red',
+'পর্দা নেমেছে':'gold','সমাপ্তি':'gold','আরও অনেক নাটক':'cyan','কখনো পুরোনো হয় না':'gold','চিরকাল বেঁচে থাকে':'gold','তথ্যনির্ভর ডকুমেন্টারি':'gold',
+'অজানা গল্প':'cyan','TR Universe 0.1':'gold','সাবস্ক্রাইব':'red','ফেসবুক পেজটি':'cyan','শুধু গল্প বলি না':'cyan','বাস্তবতাও':'gold','পরবর্তী গল্পে':'gold'};
+function hl(s){const keys=Object.keys(HL).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));const re=new RegExp(keys.join('|'),'g');return s.replace(re,m=>`<span class="${HL[m]}">${m}</span>`)}
+const SUBS=[[TL.title[0]+.2,TL.title[1],TL.titleText],...TL.lines.map((l,i)=>[l[0],l[1],TL.text[i]])];const subHTML=SUBS.map(x=>hl(x[2]));
+const subEl=document.getElementById('sub');
+
+// ------------------------------------------------------------------ render
+function vis(a,t){
+  const sc=a.scene, outT=a.tout??(sc?sc.to:1e9);
+  const pin=(t-a.tin)/a.dur, pout=(t-(outT-a.delayOut))/a.delayOut;
+  return [clamp(pin),clamp(pout),pin];
+}
+window.seek=function(t){
+  // backgrounds
+  scenes.forEach((s,i)=>{const fin=i===0?1:clamp((t-s.from+.25)/.6), fout=clamp((t-s.to+.1)/.6);
+    const o=i===scenes.length-1?fin:fin*(1-fout); s.bg.style.opacity=(t>=s.from-.4&&t<=s.to+.6)?o:0;
+    s.root.style.display=(t>=s.from-.05&&t<=s.to+.05)?'block':'none';
+    if(s.pbg){const p=clamp((t-s.from)/(s.to-s.from));s.pbg.style.transform=`scale(${1.1+.06*p})`}});
+  // elements
+  for(const a of anims){const [pi,po]=vis(a,t),el=a.el;const e=ease(pi),o=e*(1-easeIO(po));
+    el.style.opacity=o; let tr='';
+    switch(a.type){
+      case 'pop':tr=`scale(${lerp(.6,1,back(pi))})`;break;
+      case 'zoom':tr=`scale(${lerp(.88,1,e)})`;break;
+      case 'slideL':tr=`translateX(${(1-e)*90}px)`;break;
+      case 'slideR':tr=`translateX(${-(1-e)*90}px)`;break;
+      case 'slideU':tr=`translateY(${(1-e)*60}px)`;break;
+      case 'slideD':tr=`translateY(${-(1-e)*60}px)`;break;
+      case 'flip':tr=`perspective(900px) rotateX(${(1-e)*-80}deg)`;break;
+    }
+    if(po>0)tr+=` scale(${1-.04*po})`;
+    el.style.transform=tr; el.style.visibility=o<=0.001?'hidden':'visible'}
+  hooks.forEach(f=>f(t));
+  // chrome
+  const cur=scenes.find(s=>t>=s.from&&t<s.to)||scenes[scenes.length-1];
+  document.getElementById('labelTxt').textContent=cur.label;
+  const lb=document.getElementById('label');const lp=clamp((t-cur.from)/.4);lb.style.opacity=lp;lb.style.transform=`translateX(${(1-ease(lp))*-30}px)`;
+  document.getElementById('progress').style.width=(t/DUR*100)+'%';
+  bok.forEach(b=>{const x=b.x+Math.sin(t*b.sp+b.ph)*80,y=b.y+Math.cos(t*b.sp*.7+b.ph)*50-t*6*b.sp;
+    b.d.style.transform=`translate(${x-b.s/2}px,${((y%(H+300))+H+300)%(H+300)-150-b.s/2}px)`;b.d.style.opacity=b.a*(.6+.4*Math.sin(t*.8+b.ph))});
+  // subtitle
+  let si=-1;for(let i=0;i<SUBS.length;i++){if(t>=SUBS[i][0]-.05&&t<SUBS[i][1]+.25){si=i}}
+  if(si>=0){subEl.innerHTML=`<span class="ic">▍</span>`+subHTML[si];const p=clamp((t-SUBS[si][0]+.05)/.2);subEl.style.opacity=p;subEl.style.transform=`translateX(-50%) translateY(${(1-ease(p))*12}px)`}
+  else subEl.style.opacity=0;
+  // fades
+  document.getElementById('fade').style.opacity=Math.max(1-clamp(t/.4),clamp((t-(DUR-1.2))/1.1));
+};
+window.SFX=sfx.sort((a,b)=>a[0]-b[0]);
+window.ready=Promise.all([document.fonts.ready,...[...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))]).then(()=>document.fonts.load('700 40px Hind'));
+seek(0);
+</script>
+</body>
+</html>
