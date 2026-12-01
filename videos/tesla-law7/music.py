@@ -1,4 +1,5 @@
-"""Original emotional score (hits, ticks and other effects live in sfx.py) that follows the story beats. Usage: python3 music.py out.wav duration"""
+"""Original emotional score (hits, ticks and other effects live in sfx.py) that follows the story beats. Usage: python3 music.py out.wav duration [voice.wav]
+With voice.wav the score dips ~21 dB under every spoken word."""
 import sys, wave
 import numpy as np
 
@@ -86,12 +87,20 @@ for (a, b, mood) in CUES:
     elif mood == 'dark':
         pad(a, seg + 1.0, [33, 40, 45, 48], 0.04)
 
+# dip under the narration
+if len(sys.argv) > 3:
+    sys.path.insert(0, __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), '..', 'lib'))
+    from duck import duck_gain
+    DUCK = duck_gain(sys.argv[3], n, floor=0.09)
+else:
+    DUCK = None
 # soft lowpass, fades, normalise
 mix = np.convolve(mix, np.ones(5) / 5, mode='same')
 fade = np.ones(n); fi, fo = int(0.8 * SR), int(2.0 * SR)
 fade[:fi] = np.linspace(0, 1, fi); fade[-fo:] = np.linspace(1, 0, fo)
 mix = mix * fade
 mix = mix / (np.max(np.abs(mix)) + 1e-9) * 0.85
+if DUCK is not None: mix = mix * DUCK
 d = int(0.012 * SR); right = np.concatenate([np.zeros(d), mix[:-d]])
 st = (np.stack([mix, right], 1) * 32767).astype(np.int16)
 with wave.open(out, 'wb') as w:

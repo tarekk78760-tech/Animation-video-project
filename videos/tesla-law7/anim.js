@@ -203,7 +203,7 @@ function sAlone(t) {
 }
 // 4. Name reveal
 function sName(t) {
-  const a = s_(4);
+  const a = s_(4) - 0.45; // lightning strikes in the pause before the name
   ctx.fillStyle = '#05060c'; ctx.fillRect(0, 0, W, H);
   const k = P(t, a, a + 0.25);
   if (t > a && t < a + 0.35) tint('#cfe9ff', 0.6 * (1 - P(t, a, a + 0.35)));
@@ -232,9 +232,9 @@ function sYear(t) {
   box(-20, -150, 30, 80, '#7a2630', 3, 4); box(30, -130, 26, 60, '#7a2630', 3, 4);
   for (let i = 0; i < 3; i++) { const ph = (t * 0.5 + i / 3) % 1; ctx.save(); ctx.globalAlpha = 0.5 * (1 - ph); circ(-5 - ph * 60, -170 - ph * 120, 16 + ph * 26, '#8c7b66'); ctx.restore(); }
   ctx.restore();
-  // big stamped year
-  const k = P(t, a, a + 0.3), sc = lerp(2.4, 1, eo(k));
-  if (k > 0) { const [dx, dy] = t < a + 0.5 ? shake(t, 6 * (1 - P(t, a + 0.3, a + 0.5))) : [0, 0];
+  // big stamped year (lands in the pause before it is spoken)
+  const sa = a - 0.45, k = P(t, sa, sa + 0.3), sc = lerp(2.4, 1, eo(k));
+  if (k > 0) { const [dx, dy] = t < sa + 0.5 ? shake(t, 6 * (1 - P(t, sa + 0.3, sa + 0.5))) : [0, 0];
     ctx.save(); ctx.globalAlpha = k; ctx.translate(360 + dx, 330 + dy); ctx.scale(sc, sc); ctx.rotate(-0.06);
     box(-170, -80, 340, 160, 'rgba(250,240,220,.9)', 12, 7, '#7a2630'); txt('১৮৮৪', 0, 6, 110, '#7a2630'); ctx.restore(); }
   sepiaGrade(0.22);
@@ -352,22 +352,22 @@ function sWork(t) {
 }
 // 14–16. Asks for the money -> "American humor"
 function sBetrayal(t) {
-  const a = s_(14), b = s_(15), c = s_(16), d = e_(16);
-  const hit = P(t, c + 0.15, c + 0.4);
-  const zoom = t < b ? 1 : t < c ? lerp(1, 1.18, sm(P(t, b, c))) : lerp(1.18, 1.05, eo(P(t, c, c + 0.6)));
-  const [sx, sy] = t > c && t < c + 0.6 ? shake(t, 7 * (1 - P(t, c + 0.1, c + 0.6))) : [0, 0];
+  const a = s_(14), b = s_(15), c = s_(16), d = e_(16), h = c - 0.4; // h: the crack, in the pause before the quote
+  const hit = P(t, h, h + 0.25);
+  const zoom = t < b ? 1 : t < h ? lerp(1, 1.18, sm(P(t, b, h))) : lerp(1.18, 1.05, eo(P(t, h, h + 0.6)));
+  const [sx, sy] = t > h && t < h + 0.6 ? shake(t, 7 * (1 - P(t, h + 0.05, h + 0.6))) : [0, 0];
   cam(zoom, 520, 560, () => {
-    const laughing = t > c;
+    const laughing = t > h;
     office(t, () => drawChar(Object.assign({}, EDISON, { x: 560, y: FLOOR - 190 + (laughing ? Math.abs(Math.sin(t * 14)) * 4 : 0), t, dir: -1, face: -0.4, feet: STAND.feet,
       hands: laughing ? [[-20, -10 + Math.sin(t * 14) * 6], [30, -10]] : t > b ? [[-30, -22], [40, -30]] : STAND.down, lean: laughing ? 0.08 : 0,
       mood: laughing ? 'laugh' : t > b ? 'smug' : 'neutral', look: [-0.6, 0], seed: 9 })));
-    const shocked = t > c + 0.2;
+    const shocked = t > h + 0.15;
     const step = eo(P(t, a, a + 1.0));
     drawChar(Object.assign({}, TESLA, { x: lerp(140, 240, step), y: FLOOR - 190, t, dir: 1, face: 0.5, feet: STAND.feet,
       hands: shocked ? [[34, -24], [-30, -24]] : [[100, -80], [-30, -26]], mood: shocked ? (t > c + 1.2 ? 'cry' : 'shock') : 'happy', tears: shocked ? P(t, c + 1.2, c + 1.8) : 0, look: [0.8, 0], seed: 10, slump: shocked ? 10 * P(t, c + 1, c + 2) : 0 }));
     // hopeful thought bubble of money that pops
-    if (t > a + 0.4 && t < c + 0.5) {
-      const popK = P(t, c + 0.1, c + 0.4);
+    if (t > a + 0.4 && t < h + 0.4) {
+      const popK = P(t, h - 0.02, h + 0.25);
       ctx.save(); ctx.globalAlpha = 1 - popK;
       circ(200, 560, 8, '#fff', INK, 3); circ(222, 520, 12, '#fff', INK, 3);
       const k = back(P(t, a + 0.4, a + 0.9)) * (1 + popK * 0.4);
@@ -375,9 +375,9 @@ function sBetrayal(t) {
       ctx.restore();
     }
   }, sx, sy);
-  if (t > c + 0.1 && t < c + 0.5) for (let i = 0; i < 10; i++) { const a2 = i * 0.63, r = 60 + P(t, c + 0.1, c + 0.5) * 120; circ(260 + Math.cos(a2) * r, 420 + Math.sin(a2) * r, 5, '#ffd54a'); }
-  pop(t, b + 0.05, c, () => txt('...', 0, 0, 90, INK), 560, 480);
-  if (t > c) {
+  if (t > h && t < h + 0.4) for (let i = 0; i < 10; i++) { const a2 = i * 0.63, r = 60 + P(t, h, h + 0.4) * 120; circ(260 + Math.cos(a2) * r, 420 + Math.sin(a2) * r, 5, '#ffd54a'); }
+  pop(t, b + 0.05, h, () => txt('...', 0, 0, 90, INK), 560, 480);
+  if (t > h) {
     pop(t, c + 0.05, d + 0.3, () => { bubble(0, 0, 560, 150, 120, 130); txt('"টেসলা, তুমি আমাদের', 0, -24, 34, INK); txt('আমেরিকান রসিকতা বোঝো না।"', 0, 24, 34, INK); }, 330, 330, { dur: 0.35 });
     // desaturate + crack
     ctx.save(); ctx.globalCompositeOperation = 'saturation'; ctx.globalAlpha = 0.75 * hit; ctx.fillStyle = '#888'; ctx.fillRect(0, 0, W, H); ctx.restore();
@@ -490,7 +490,7 @@ function sLaw(t) {
   const a = s_(28), b = s_(29);
   const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1a0a0c'); g.addColorStop(1, '#3a0e12'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   rays(360, 520, 900, t * 0.5, 'rgba(255,120,90,0.06)', 16);
-  const bk = back(P(t, a, a + 0.6)), move = sm(P(t, b - 0.2, b + 0.4));
+  const bk = back(P(t, a - 0.35, a + 0.25)), move = sm(P(t, b - 0.8, b - 0.2));
   ctx.save(); ctx.translate(360, lerp(540, 300, move)); ctx.scale(bk * lerp(1, 0.6, move), bk * lerp(1, 0.6, move)); ctx.rotate(Math.sin(t) * 0.03);
   glow(0, 0, 300, '255,160,100', 0.35);
   box(-150 + 12, -210 + 10, 300, 420, '#e8dcc4', 8, 4);
@@ -500,9 +500,9 @@ function sLaw(t) {
   line([[-80, 50], [80, 50]], 3, '#c9a24a'); txt('ROBERT GREENE', 0, 110, 26, '#c9a24a', { weight: 600 });
   ctx.restore();
   pop(t, a + 0.5, b, () => pill('Robert Greene', 0, 0, 32, '#c9a24a', '#1a0a0c'), 360, 900);
-  if (t > b) {
-    const k = P(t, b + 0.1, b + 0.35), sc = lerp(2.6, 1, eo(k));
-    const [dx, dy] = shake(t, 8 * (1 - P(t, b + 0.35, b + 0.8)));
+  if (t > b - 0.4) {
+    const k = P(t, b - 0.38, b - 0.12), sc = lerp(2.6, 1, eo(k)); // LAW 7 slams in the pause before it is spoken
+    const [dx, dy] = shake(t, 8 * (1 - P(t, b - 0.12, b + 0.4)));
     ctx.save(); ctx.globalAlpha = k; ctx.translate(360 + dx, 640 + dy); ctx.scale(sc, sc);
     box(-170, -70, 340, 140, '#c0392b', 14, 6); txt('LAW 7', 0, 6, 92, '#fff');
     ctx.restore();
@@ -590,8 +590,8 @@ function sCTA(t) {
 const SCENES = [
   [0, sHook],
   [s_(2) - 0.15, sAlone, 0.6],
-  [s_(4) - 0.05, sName, 0.15],
-  [s_(5) - 0.1, sYear, 0.3],
+  [s_(4) - 0.5, sName, 0.15],
+  [s_(5) - 0.5, sYear, 0.2],
   [s_(6) - 0.1, sArrive],
   [s_(8) - 0.1, sProblems],
   [s_(10) - 0.1, sPromise],
@@ -602,7 +602,7 @@ const SCENES = [
   [s_(23) - 0.1, sAC],
   [s_(24) - 0.1, sFame],
   [s_(26) - 0.1, sEnd, 0.6],
-  [s_(28) - 0.1, sLaw, 0.3],
+  [s_(28) - 0.45, sLaw, 0.3],
   [s_(30) - 0.1, sTaker],
   [s_(32) - 0.1, sProtect],
   [s_(34) - 0.1, sTips],
