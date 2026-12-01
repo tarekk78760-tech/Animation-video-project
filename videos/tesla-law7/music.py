@@ -1,4 +1,4 @@
-"""Original emotional score that follows the story beats. Usage: python3 music.py out.wav duration"""
+"""Original emotional score (hits, ticks and other effects live in sfx.py) that follows the story beats. Usage: python3 music.py out.wav duration"""
 import sys, wave
 import numpy as np
 
@@ -80,15 +80,11 @@ for (a, b, mood) in CUES:
             add(t0, 0.05 * np.sin(2 * np.pi * hz(ch[0] - 12) * tb) * ramp(L, 0.2, 0.5))
             t0 += bar; k += 1
     elif mood == 'shock':
-        boom(38.45, 1.0, 55)                       # the moment of "American humor"
         pad(a, seg + 1.0, [33, 40, 46], 0.04)      # dissonant low drone (tritone)
     elif mood == 'tension':
         pad(a, seg + 1.0, [40, 47, 52, 53], 0.03)  # suspended, unresolved
-        tt = a
-        while tt < b: tick(tt, 0.22, 2600 if int((tt - a) * 2) % 2 == 0 else 2000); tt += 0.5
     elif mood == 'dark':
         pad(a, seg + 1.0, [33, 40, 45, 48], 0.04)
-        for s in [70.2, 72.2, 74.8, 77.5]: boom(s, 0.8 if s != 74.8 else 1.2, 50)
 
 # soft lowpass, fades, normalise
 mix = np.convolve(mix, np.ones(5) / 5, mode='same')
