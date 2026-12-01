@@ -1,0 +1,102 @@
+"""Original emotional score that follows the story beats. Usage: python3 music.py out.wav duration"""
+import sys, wave
+import numpy as np
+
+SR = 44100
+out, dur = sys.argv[1], float(sys.argv[2])
+n = int(SR * dur)
+mix = np.zeros(n)
+hz = lambda m: 440 * 2 ** ((m - 69) / 12)
+
+# (start, end, mood) — aligned to script lines in timings.js
+CUES = [
+    (0.0, 13.6, 'sad'),       # lights / died alone in debt / his name
+    (13.6, 37.4, 'story'),    # 1884, Edison, $50,000, months of work, asks for money
+    (37.4, 41.9, 'shock'),    # "American humor"
+    (41.9, 52.6, 'tension'),  # question to the viewer (ticking)
+    (52.6, 58.6, 'rise'),     # walks out, AC power for the world
+    (58.6, 70.1, 'sad'),      # never won, alone, Edison's name everywhere
+    (70.1, 80.0, 'dark'),     # 48 Laws, LAW 7
+    (80.0, dur, 'hope'),      # lesson + CTA
+]
+PROG = {
+    'sad': [[45, 52, 57, 60, 64], [41, 48, 53, 57, 60], [36, 43, 48, 52, 55], [40, 47, 52, 56, 59]],     # Am F C E
+    'story': [[45, 52, 57, 60, 64], [41, 48, 53, 57, 60], [36, 43, 48, 52, 55], [43, 50, 55, 59, 62]],   # Am F C G
+    'rise': [[41, 48, 53, 57, 60], [43, 50, 55, 59, 62], [45, 52, 57, 60, 64], [48, 55, 60, 64, 67]],    # F G Am C
+    'hope': [[36, 43, 48, 52, 55], [43, 50, 55, 59, 62], [45, 52, 57, 60, 64], [41, 48, 53, 57, 60]],    # C G Am F
+}
+
+def add(start, sig):
+    i0 = int(start * SR)
+    if i0 >= n: return
+    sig = sig[: n - i0]; mix[i0:i0 + len(sig)] += sig
+
+def ramp(L, a, r):
+    e = np.ones(L); ai, ri = max(1, int(a * SR)), max(1, int(r * SR))
+    e[:min(ai, L)] = np.linspace(0, 1, ai)[:L]; e[-min(ri, L):] *= np.linspace(1, 0, ri)[-min(ri, L):]; return e
+
+def pad(start, length, notes, vol):
+    L = int(length * SR); tt = np.arange(L) / SR; s = np.zeros(L)
+    for m in notes:
+        f = hz(m); s += np.sin(2 * np.pi * f * tt) + 0.5 * np.sin(2 * np.pi * f * 1.004 * tt) + 0.15 * np.sin(2 * np.pi * 2 * f * tt)
+    add(start, vol * s * ramp(L, 0.9, 1.2))
+
+def pluck(start, m, vol, decay=3.0):
+    L = int(1.8 * SR); tt = np.arange(L) / SR; f = hz(m)
+    e = np.exp(-tt * decay) * np.minimum(1, tt * 300)
+    add(start, vol * e * (np.sin(2 * np.pi * f * tt) + 0.35 * np.sin(4 * np.pi * f * tt) + 0.1 * np.sin(6 * np.pi * f * tt)))
+
+def boom(start, vol=0.9, f0=60):
+    L = int(1.6 * SR); tt = np.arange(L) / SR
+    f = f0 * np.exp(-tt * 1.2); ph = 2 * np.pi * np.cumsum(f) / SR
+    add(start, vol * np.sin(ph) * np.exp(-tt * 2.2))
+    noise = np.random.default_rng(int(start * 100)).standard_normal(int(0.25 * SR)) * np.exp(-np.arange(int(0.25 * SR)) / SR * 18)
+    add(start, vol * 0.25 * noise)
+
+def tick(start, vol=0.25, f=2400):
+    L = int(0.03 * SR); tt = np.arange(L) / SR
+    add(start, vol * np.sin(2 * np.pi * f * tt) * np.exp(-tt * 200))
+
+for (a, b, mood) in CUES:
+    seg = b - a
+    if mood in PROG:
+        bar = {'sad': 4.0, 'story': 3.0, 'rise': 2.0, 'hope': 2.6}[mood]
+        vol = {'sad': 0.035, 'story': 0.03, 'rise': 0.035, 'hope': 0.032}[mood]
+        prog = PROG[mood]; k = 0; t0 = a
+        while t0 < b:
+            ch = prog[k % 4]
+            pad(t0, min(bar + 1.2, b - t0 + 1.0), ch, vol)
+            if mood == 'sad':  # sparse piano
+                for j, m in enumerate([ch[2] + 12, ch[3] + 12, ch[4] + 12]):
+                    if t0 + j * 1.2 < b: pluck(t0 + j * 1.2, m, 0.09, 2.2)
+            else:  # 8th-note arpeggio, gets busier in story/rise
+                step = bar / (8 if mood != 'hope' else 6)
+                arp = [ch[2], ch[3], ch[4], ch[3]]
+                for j in range(int(bar / step)):
+                    tt = t0 + j * step
+                    if tt < b: pluck(tt, arp[j % 4] + 12, 0.06 if mood != 'rise' else 0.075, 3.5)
+            # bass
+            L = int(min(bar, b - t0) * SR); tb = np.arange(L) / SR
+            add(t0, 0.05 * np.sin(2 * np.pi * hz(ch[0] - 12) * tb) * ramp(L, 0.2, 0.5))
+            t0 += bar; k += 1
+    elif mood == 'shock':
+        boom(38.45, 1.0, 55)                       # the moment of "American humor"
+        pad(a, seg + 1.0, [33, 40, 46], 0.04)      # dissonant low drone (tritone)
+    elif mood == 'tension':
+        pad(a, seg + 1.0, [40, 47, 52, 53], 0.03)  # suspended, unresolved
+        tt = a
+        while tt < b: tick(tt, 0.22, 2600 if int((tt - a) * 2) % 2 == 0 else 2000); tt += 0.5
+    elif mood == 'dark':
+        pad(a, seg + 1.0, [33, 40, 45, 48], 0.04)
+        for s in [70.2, 72.2, 74.8, 77.5]: boom(s, 0.8 if s != 74.8 else 1.2, 50)
+
+# soft lowpass, fades, normalise
+mix = np.convolve(mix, np.ones(5) / 5, mode='same')
+fade = np.ones(n); fi, fo = int(0.8 * SR), int(2.0 * SR)
+fade[:fi] = np.linspace(0, 1, fi); fade[-fo:] = np.linspace(1, 0, fo)
+mix = mix * fade
+mix = mix / (np.max(np.abs(mix)) + 1e-9) * 0.85
+d = int(0.012 * SR); right = np.concatenate([np.zeros(d), mix[:-d]])
+st = (np.stack([mix, right], 1) * 32767).astype(np.int16)
+with wave.open(out, 'wb') as w:
+    w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(st.tobytes())
