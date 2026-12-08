@@ -25,7 +25,7 @@
   {
    "end": 3.8,
    "clip": "clip05",
-   "in": 31.5,
+   "in": 32.5,
    "note": "HOOK: setting off in the dark, bike lights"
   },
   {
@@ -37,68 +37,74 @@
   {
    "end": 9.45,
    "clip": "clip05",
-   "in": 0.0,
-   "note": "night road, street lights"
+   "in": 27.5,
+   "note": "darkest: riders with lights (Y~62)"
   },
   {
    "end": 12.62,
    "clip": "clip05",
    "in": 5.0,
-   "note": "night road ride"
+   "note": "night road (Y~66)"
   },
   {
    "end": 14.9,
    "clip": "clip05",
    "in": 9.0,
-   "note": "night, mirror view"
+   "note": "night, mirror view (Y~75)"
   },
   {
    "end": 17.3,
    "clip": "clip05",
-   "in": 14.5,
-   "note": "riding in the dark"
+   "in": 0.0,
+   "note": "night road, street lights (Y~80)"
   },
   {
    "end": 20.3,
    "clip": "clip05",
    "in": 22.0,
-   "note": "friend on bike, night"
+   "note": "friend on bike, night (Y~94)"
   },
   {
    "end": 23.2,
    "clip": "clip05",
-   "in": 28.0,
-   "note": "riders with lights"
+   "in": 14.5,
+   "note": "riding, last of the night (Y~99)"
   },
   {
    "end": 26.5,
    "clip": "clip09",
    "in": 0.0,
-   "note": "walking to the bikes at dawn"
+   "note": "first light: walking to the bikes"
   },
   {
    "end": 29.47,
    "clip": "clip09",
    "in": 8.0,
-   "note": "getting on the bike"
+   "note": "first light: getting on the bike"
   },
   {
    "end": 32.0,
-   "clip": "clip10",
-   "in": 29.0,
-   "note": "bikes on road, orange dawn sky"
+   "clip": "clip08",
+   "in": 1.0,
+   "note": "red glow: sun rising in the fog"
   },
   {
-   "end": 34.0,
+   "end": 33.4,
+   "clip": "clip10",
+   "in": 29.0,
+   "note": "orange dawn sky over the road"
+  },
+  {
+   "end": 34.8,
    "clip": "clip07",
    "in": 3.0,
-   "note": "rider on foggy morning road"
+   "note": "foggy morning road"
   },
   {
    "end": 36.1,
    "clip": "clip11",
    "in": 0.5,
-   "note": "village roadside: farmer with baskets"
+   "note": "bright village roadside"
   },
   {
    "end": 40.86,
