@@ -10,36 +10,29 @@
  },
  "shots": [
   {
-   "end": 0.9,
+   "end": 1.2,
    "clip": "clip02",
    "in": 0.3,
-   "note": "HOOK: glass against sunrise river",
-   "zoom": 1.1
+   "note": "HOOK: glass of rosh against sunrise river",
+   "zoom": 1.08
   },
   {
-   "end": 1.7,
-   "clip": "clip02",
-   "in": 15.0,
-   "note": "HOOK: friends cheering"
+   "end": 2.4,
+   "clip": "clip06",
+   "in": 3.6,
+   "note": "HOOK: glass held up to the landscape"
   },
   {
-   "end": 2.5,
-   "clip": "clip08",
-   "in": 1.0,
-   "note": "HOOK: silhouette in fog + sun"
-  },
-  {
-   "end": 3.3,
-   "clip": "clip01",
-   "in": 10.0,
-   "note": "HOOK: crowd around rosh pots"
+   "end": 3.8,
+   "clip": "clip05",
+   "in": 31.5,
+   "note": "HOOK: setting off in the dark, bike lights"
   },
   {
    "end": 5.2,
-   "clip": "clip06",
-   "in": 3.6,
-   "note": "HOOK: glass held up to the landscape",
-   "zoom": 1.06
+   "clip": "clip09",
+   "in": 4.0,
+   "note": "HOOK: walking to the bike at dawn"
   },
   {
    "end": 9.45,
