@@ -116,7 +116,7 @@ fc.append('[mus][vkey]sidechaincompress=threshold=0.02:ratio=5:attack=60:release
 fc.append('[voice][duck]amix=inputs=2:normalize=0:duration=longest,alimiter=limit=0.95[aout]')
 
 run(['ffmpeg', '-y', '-v', 'error', *inputs, '-filter_complex', ';'.join(fc),
-     '-map', (f'[{prev}]' if overlays else '0:v'), '-map', '[aout]', '-c:v', 'libx264', '-preset', 'slow', '-crf', '17',
+     '-map', (f'[{prev}]' if overlays else '0:v'), '-map', '[aout]', '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-maxrate', ('20M' if TWO_K else '14M'), '-bufsize', ('40M' if TWO_K else '28M'),
      '-profile:v', 'high', '-level', '4.2', '-r', str(FPS), '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart',
      OUT])
 print('done:', OUT)
