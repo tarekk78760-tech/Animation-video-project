@@ -205,9 +205,9 @@
   },
   {
    "end": 80.65,
-   "clip": "clip12",
-   "in": 9.5,
-   "note": "quick cut: filming a selfie"
+   "clip": "clip06",
+   "in": 21.0,
+   "note": "quick cut: friends with glasses"
   },
   {
    "end": 86.08,
@@ -217,9 +217,9 @@
   },
   {
    "end": 91.5,
-   "clip": "clip12",
-   "in": 14.0,
-   "note": "friends selfie, laughing"
+   "clip": "clip08",
+   "in": 13.5,
+   "note": "golden sun, silhouette by the bike"
   },
   {
    "end": 93.4,
@@ -229,9 +229,9 @@
   },
   {
    "end": 98.63,
-   "clip": "clip12",
-   "in": 26.2,
-   "note": "three friends - question"
+   "clip": "clip03",
+   "in": 3.0,
+   "note": "friend with a glass - question"
   },
   {
    "end": 104.86,
@@ -241,10 +241,9 @@
   },
   {
    "end": 111.43,
-   "clip": "clip08",
-   "in": 13.5,
-   "note": "sun and fog, fade out",
-   "zoom": 1.06
+   "clip": "clip12",
+   "in": 14.0,
+   "note": "ENDING: three friends on one bike, bottle in hand"
   }
  ],
  "subs": [
