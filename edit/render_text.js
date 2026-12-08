@@ -4,7 +4,8 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 
-const [planPath, outDir] = process.argv.slice(2);
+const [planPath, outDir, scaleArg] = process.argv.slice(2);
+const scale = Number(scaleArg || 1);  // 1 -> 1080x1920, 4/3 -> 1440x2560
 const plan = JSON.parse(fs.readFileSync(planPath, 'utf8'));
 fs.mkdirSync(outDir, { recursive: true });
 
@@ -37,7 +38,7 @@ const css = `
 
 (async () => {
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
+  const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: scale });
   const jobs = [];
   (plan.show_subs === false ? [] : plan.subs).forEach((s, i) => jobs.push([`sub_${String(i).padStart(2, '0')}.png`,
     `<div class="sub"><span>${escSub(s[2])}</span></div>`]));

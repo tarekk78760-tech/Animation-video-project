@@ -1,19 +1,22 @@
 #!/usr/bin/env python3
 """Builds the vertical (1080x1920) vlog from edit/plan.json.
 
-Usage: python3 edit/build.py   (run from the repository root)
-Output: output/khejur-rosh-vlog.mp4
+Usage: python3 edit/build.py [--2k]   (run from the repository root)
+Output: output/khejur-rosh-vlog.mp4 (1080x1920) or output/khejur-rosh-vlog-2k.mp4 (1440x2560)
 """
 import json, os, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 plan = json.load(open('edit/plan.json', encoding='utf-8'))
-WORK = 'edit/work'
+TWO_K = '--2k' in sys.argv
+WORK = 'edit/work2k' if TWO_K else 'edit/work'
+OUT = 'output/khejur-rosh-vlog-2k.mp4' if TWO_K else 'output/khejur-rosh-vlog.mp4'
 os.makedirs(WORK, exist_ok=True)
 os.makedirs('output', exist_ok=True)
 
-W, H, FPS = 1080, 1920, 25   # Full HD vertical; most sources are 25 fps
+W, H = (1440, 2560) if TWO_K else (1080, 1920)
+FPS = 25   # most sources are 25 fps
 AMBIENT = 0.12          # clip sound under the voice
 BRK = plan['break']
 
@@ -70,7 +73,7 @@ run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', f'{WORK}
 # 2. text overlays (off when plan.show_text is false)
 SHOW_TEXT = plan.get('show_text', True)
 if SHOW_TEXT:
-    run(['node', 'edit/render_text.js', 'edit/plan.json', f'{WORK}/text'])
+    run(['node', 'edit/render_text.js', 'edit/plan.json', f'{WORK}/text', str(W / 1080)])
 
 
 def shift(t):
@@ -106,5 +109,5 @@ fc.append('[0:a][voice]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0
 run(['ffmpeg', '-y', '-v', 'error', *inputs, '-filter_complex', ';'.join(fc),
      '-map', (f'[{prev}]' if overlays else '0:v'), '-map', '[aout]', '-c:v', 'libx264', '-preset', 'slow', '-crf', '17',
      '-profile:v', 'high', '-level', '4.2', '-r', str(FPS), '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart',
-     'output/khejur-rosh-vlog.mp4'])
-print('done: output/khejur-rosh-vlog.mp4')
+     OUT])
+print('done:', OUT)
