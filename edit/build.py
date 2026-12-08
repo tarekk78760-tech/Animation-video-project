@@ -27,6 +27,9 @@ def run(cmd):
 
 def render(idx, clip, t_in, dur, vol, fade_in=0.0, fade_out=0.0, zoom=None):
     out = f'{WORK}/seg_{idx:02d}.mp4'
+    key = f'{clip}|{t_in}|{dur:.3f}|{vol}|{fade_in}|{fade_out}|{zoom}'
+    if os.path.exists(out) and os.path.exists(out + '.key') and open(out + '.key').read() == key:
+        return out  # already rendered with the same settings
     # never let a shot run into a clip's CapCut end screen
     limit = plan.get('outro', {}).get(clip)
     if limit is not None and t_in + dur > limit - 0.05:
@@ -45,6 +48,7 @@ def render(idx, clip, t_in, dur, vol, fade_in=0.0, fade_out=0.0, zoom=None):
     run(['ffmpeg', '-y', '-v', 'error', '-ss', f'{t_in:.3f}', '-i', f'media/clips/{clip}.mov',
          '-t', f'{dur:.3f}', '-vf', vf, '-af', af, '-ac', '2',
          '-c:v', 'libx264', '-preset', 'medium', '-crf', '12', '-c:a', 'aac', '-b:a', '192k', out])
+    open(out + '.key', 'w').write(key)
     return out
 
 
@@ -63,16 +67,20 @@ with open(f'{WORK}/list.txt', 'w') as f:
         f.write(f"file '{os.path.abspath(p)}'\n")
 run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', f'{WORK}/list.txt', '-c', 'copy', f'{WORK}/base.mp4'])
 
-# 2. text overlays
-run(['node', 'edit/render_text.js', 'edit/plan.json', f'{WORK}/text'])
+# 2. text overlays (off when plan.show_text is false)
+SHOW_TEXT = plan.get('show_text', True)
+if SHOW_TEXT:
+    run(['node', 'edit/render_text.js', 'edit/plan.json', f'{WORK}/text'])
 
 
 def shift(t):
     return t + BRK['dur'] if t >= BRK['at'] - 1e-6 else t
 
 
-overlays = [(f'{WORK}/text/sub_{i:02d}.png', shift(a), shift(b)) for i, (a, b, _) in enumerate(plan['subs'])]
-overlays += [(f'{WORK}/text/title_{i}.png', shift(a), shift(b)) for i, (a, b, *_) in enumerate(plan['titles'])]
+overlays = []
+if SHOW_TEXT:
+    overlays = [(f'{WORK}/text/sub_{i:02d}.png', shift(a), shift(b)) for i, (a, b, _) in enumerate(plan['subs'])]
+    overlays += [(f'{WORK}/text/title_{i}.png', shift(a), shift(b)) for i, (a, b, *_) in enumerate(plan['titles'])]
 
 inputs = ['-i', f'{WORK}/base.mp4', '-i', plan['voice']]
 for p, a, b in overlays:
@@ -95,7 +103,7 @@ fc.append('[v1][sil][v2]concat=n=3:v=0:a=1,pan=stereo|c0=c0|c1=c0[voice]')
 fc.append('[0:a][voice]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[aout]')
 
 run(['ffmpeg', '-y', '-v', 'error', *inputs, '-filter_complex', ';'.join(fc),
-     '-map', f'[{prev}]', '-map', '[aout]', '-c:v', 'libx264', '-preset', 'slow', '-crf', '17',
+     '-map', (f'[{prev}]' if overlays else '0:v'), '-map', '[aout]', '-c:v', 'libx264', '-preset', 'slow', '-crf', '17',
      '-profile:v', 'high', '-level', '4.2', '-r', str(FPS), '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart',
      'output/khejur-rosh-vlog.mp4'])
 print('done: output/khejur-rosh-vlog.mp4')
