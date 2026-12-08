@@ -17,7 +17,7 @@ os.makedirs('output', exist_ok=True)
 
 W, H = (1440, 2560) if TWO_K else (1080, 1920)
 FPS = 25   # most sources are 25 fps
-AMBIENT = 0.12          # clip sound under the voice
+AMBIENT = 0.12          # (segments keep a quiet copy of the clip sound; the final mix does not use it)
 BRK = plan['break']
 
 
@@ -87,9 +87,12 @@ if SHOW_TEXT:
     overlays += [(f'{WORK}/text/title_{i}.png', shift(a), shift(b)) for i, (a, b, *_) in enumerate(plan['titles'])]
 
 inputs = ['-i', f'{WORK}/base.mp4', '-i', plan['voice']]
+MUSIC_VOL = plan.get('music_volume', 0.22)
 for p, a, b in overlays:
     inputs += ['-loop', '1', '-framerate', str(FPS), '-t', f'{b + 0.1:.2f}', '-i', p]
 
+music_idx = 2 + len(overlays)
+inputs += ['-i', plan['music']]
 fc = []
 prev = '0:v'
 for k, (_, a, b) in enumerate(overlays):
@@ -103,8 +106,14 @@ fc.append(f'[1:a]aresample=48000,loudnorm=I=-15:TP=-2:LRA=11,asplit=2[va][vb]')
 fc.append(f'[va]atrim=0:{at},asetpts=PTS-STARTPTS[v1]')
 fc.append(f'[vb]atrim=start={at},asetpts=PTS-STARTPTS[v2]')
 fc.append(f'anullsrc=r=48000:cl=mono,atrim=0:{bd}[sil]')
-fc.append('[v1][sil][v2]concat=n=3:v=0:a=1,pan=stereo|c0=c0|c1=c0[voice]')
-fc.append('[0:a][voice]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[aout]')
+fc.append('[v1][sil][v2]concat=n=3:v=0:a=1,pan=stereo|c0=c0|c1=c0,asplit=2[voice][vkey]')
+# audio = voice + background music only (the clips' own sound is not used).
+# The music is ducked under the voice so the voice always stays clear.
+total = plan['shots'][-1]['end'] + BRK['dur']
+fc.append(f'[{music_idx}:a]aresample=48000,atrim=0:{total:.2f},asetpts=PTS-STARTPTS,volume={MUSIC_VOL},'
+          f'afade=t=in:d=1.5,afade=t=out:st={total - 3.5:.2f}:d=3.5[mus]')
+fc.append('[mus][vkey]sidechaincompress=threshold=0.02:ratio=5:attack=60:release=700:makeup=1[duck]')
+fc.append('[voice][duck]amix=inputs=2:normalize=0:duration=longest,alimiter=limit=0.95[aout]')
 
 run(['ffmpeg', '-y', '-v', 'error', *inputs, '-filter_complex', ';'.join(fc),
      '-map', (f'[{prev}]' if overlays else '0:v'), '-map', '[aout]', '-c:v', 'libx264', '-preset', 'slow', '-crf', '17',

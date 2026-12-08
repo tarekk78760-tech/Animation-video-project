@@ -43,27 +43,26 @@
   },
   {
    "end": 9.45,
-   "clip": "clip04",
-   "in": 0.5,
-   "note": "teaser: crowd by the river",
-   "zoom": 1.05
+   "clip": "clip05",
+   "in": 0.0,
+   "note": "night road, street lights"
   },
   {
    "end": 12.62,
-   "clip": "clip08",
-   "in": 4.0,
-   "note": "foggy winter morning, sun"
+   "clip": "clip05",
+   "in": 5.0,
+   "note": "night road ride"
   },
   {
    "end": 14.9,
    "clip": "clip05",
-   "in": 0.0,
-   "note": "dark empty road, street lights"
+   "in": 9.0,
+   "note": "night, mirror view"
   },
   {
    "end": 17.3,
    "clip": "clip05",
-   "in": 3.5,
+   "in": 14.5,
    "note": "riding in the dark"
   },
   {
@@ -74,9 +73,9 @@
   },
   {
    "end": 23.2,
-   "clip": "clip10",
-   "in": 29.0,
-   "note": "bikes gathered at dawn"
+   "clip": "clip05",
+   "in": 28.0,
+   "note": "riders with lights"
   },
   {
    "end": 26.5,
@@ -92,9 +91,15 @@
   },
   {
    "end": 32.0,
+   "clip": "clip10",
+   "in": 29.0,
+   "note": "bikes on road, orange dawn sky"
+  },
+  {
+   "end": 34.0,
    "clip": "clip07",
    "in": 3.0,
-   "note": "rider on foggy road"
+   "note": "rider on foggy morning road"
   },
   {
    "end": 36.1,
@@ -109,10 +114,16 @@
    "note": "friends laughing on the bike"
   },
   {
+   "end": 43.5,
+   "clip": "clip12",
+   "in": 0.2,
+   "note": "POV riding, bright road"
+  },
+  {
    "end": 46.06,
    "clip": "clip07",
-   "in": 12.0,
-   "note": "rider, determined"
+   "in": 20.0,
+   "note": "rider, roadside greenery"
   },
   {
    "end": 48.38,
@@ -135,8 +146,9 @@
   {
    "end": 58.07,
    "clip": "clip04",
-   "in": 8.0,
-   "note": "arrival: crowd, haystacks, river"
+   "in": 0.5,
+   "note": "arrival: crowd by the river",
+   "zoom": 1.04
   },
   {
    "end": 60.7,
@@ -189,8 +201,8 @@
   {
    "end": 86.08,
    "clip": "clip08",
-   "in": 7.5,
-   "note": "silhouette by the bike, sun"
+   "in": 4.0,
+   "note": "silhouette, sun in fog"
   },
   {
    "end": 91.5,
@@ -403,5 +415,6 @@
   "clip11": 7.84
  },
  "show_text": true,
- "show_subs": false
+ "show_subs": false,
+ "music": "media/music/bg_music.wav"
 }
