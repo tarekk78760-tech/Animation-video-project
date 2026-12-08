@@ -47,7 +47,7 @@ def render(idx, clip, t_in, dur, vol, fade_in=0.0, fade_out=0.0, zoom=None):
         af += f',afade=t=out:st={dur - fade_out:.3f}:d={fade_out}'
     run(['ffmpeg', '-y', '-v', 'error', '-ss', f'{t_in:.3f}', '-i', f'media/clips/{clip}.mov',
          '-t', f'{dur:.3f}', '-vf', vf, '-af', af, '-ac', '2',
-         '-c:v', 'libx264', '-preset', 'medium', '-crf', '12', '-c:a', 'aac', '-b:a', '192k', out])
+         '-c:v', 'libx264', '-preset', 'faster', '-crf', '12', '-c:a', 'aac', '-b:a', '192k', out])
     open(out + '.key', 'w').write(key)
     return out
 
@@ -79,7 +79,8 @@ def shift(t):
 
 overlays = []
 if SHOW_TEXT:
-    overlays = [(f'{WORK}/text/sub_{i:02d}.png', shift(a), shift(b)) for i, (a, b, _) in enumerate(plan['subs'])]
+    if plan.get('show_subs', True):
+        overlays = [(f'{WORK}/text/sub_{i:02d}.png', shift(a), shift(b)) for i, (a, b, _) in enumerate(plan['subs'])]
     overlays += [(f'{WORK}/text/title_{i}.png', shift(a), shift(b)) for i, (a, b, *_) in enumerate(plan['titles'])]
 
 inputs = ['-i', f'{WORK}/base.mp4', '-i', plan['voice']]
