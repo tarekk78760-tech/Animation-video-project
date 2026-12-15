@@ -230,8 +230,8 @@ function subtitles(t, SUBS, o = {}) {
   const inK = eo(P(t, a, a + 0.2));
   ctx.save(); ctx.globalAlpha = inK; ctx.translate(0, (1 - inK) * 16);
   const maxLine = Math.max(...lines.map(l => l.reduce((x, w) => x + w.width, 0) + space * (l.length - 1)));
-  rr(360 - maxLine / 2 - 26, y0 - lh / 2 - 8, maxLine + 52, lines.length * lh + 16, 22);
-  ctx.fillStyle = 'rgba(15,12,10,0.66)'; ctx.fill();
+  if (o.style !== 'doc') { rr(360 - maxLine / 2 - 26, y0 - lh / 2 - 8, maxLine + 52, lines.length * lh + 16, 22); ctx.fillStyle = 'rgba(15,12,10,0.66)'; ctx.fill(); }
+  else { ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 14; }
   ctx.font = `700 ${size}px ${FONT}`; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
   const spoken = P(t, a, b);
   lines.forEach((l, li) => {
@@ -240,7 +240,7 @@ function subtitles(t, SUBS, o = {}) {
     for (const w of l) {
       const on = spoken >= w.at * 0.97;
       ctx.globalAlpha = inK * (on ? 1 : 0.42);
-      ctx.lineJoin = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.strokeText(w.w, x, y);
+      if (o.style !== 'doc') { ctx.lineJoin = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.strokeText(w.w, x, y); }
       ctx.fillStyle = w.key ? (o.key || '#ffd54a') : '#ffffff'; ctx.fillText(w.w, x, y);
       x += w.width + space;
     }
@@ -265,7 +265,7 @@ function watermark(name = 'TR Universe 0.1') {
 
 // ---------- main loop ----------
 // scenes: [[start, fn], ...]; xf crossfade seconds
-function makeRender({ SCENES, SUBS, DUR, XF = 0.4, post }) {
+function makeRender({ SCENES, SUBS, DUR, XF = 0.4, post, sub = {}, mark = true, grade }) {
   return function render(t) {
     ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
@@ -275,9 +275,10 @@ function makeRender({ SCENES, SUBS, DUR, XF = 0.4, post }) {
     const xf = SCENES[k][2] ?? XF;
     if (k > 0 && t < start + xf) { ctx.save(); ctx.globalAlpha = 1 - P(t, start, start + xf); SCENES[k - 1][1](t); ctx.restore(); ctx.globalAlpha = 1; }
     if (post) post(t);
-    overlays(t);
-    subtitles(t, SUBS);
-    watermark();
+    overlays(t, grade || {});
+    if (sub.style === 'doc') { const g = ctx.createLinearGradient(0, H - 330, 0, H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.7)'); ctx.fillStyle = g; ctx.fillRect(0, H - 330, W, 330); }
+    subtitles(t, SUBS, sub);
+    if (mark) watermark();
     if (t < 0.25) { ctx.fillStyle = `rgba(0,0,0,${1 - t / 0.25})`; ctx.fillRect(0, 0, W, H); }
     if (t > DUR - 0.6) { ctx.fillStyle = `rgba(0,0,0,${P(t, DUR - 0.6, DUR)})`; ctx.fillRect(0, 0, W, H); }
   };
